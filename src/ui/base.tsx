@@ -21,7 +21,7 @@ export const Icon = ({ n, s = 22 }: { n: string; s?: number }) => (
 );
 
 /** Die 3 im Namen: drei Zeilen einer Klassenliste mit den Farben der Anwesenheit. */
-export const Three = () => <svg class="three" viewBox="15 17 65 66" aria-hidden="true"><path d="M37 28H60a11 11 0 010 22H46M60 50a11 11 0 010 22H37" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" /><circle cx="22" cy="28" r="6" fill="#1e7d48" /><circle cx="31" cy="50" r="6" fill="#f4bd1c" /><circle cx="22" cy="72" r="6" fill="#c8302a" /></svg>;
+export const Three = () => <svg class="three" viewBox="15 17 65 66" aria-hidden="true"><path d="M37 28H60a11 11 0 010 22H46M60 50a11 11 0 010 22H37" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" /><circle cx="22" cy="28" r="6" fill="#2c8431" /><circle cx="31" cy="50" r="6" fill="#f4bd1c" /><circle cx="22" cy="72" r="6" fill="#c8302a" /></svg>;
 export const Logo = () => <span class="logo" role="img" aria-label="Not-3n"><span aria-hidden="true">Not-</span><Three /><span aria-hidden="true">n</span></span>;
 
 export function Seg<T extends string | number>({ value, opts, on, label }: { value: T; opts: [T, string][]; on: (v: T) => void; label: string }) {

@@ -6,7 +6,7 @@ import { PERIOD, SYM, composition, examMean, examsIn, fmtFinal, fmtNote, labelOf
 import { cluster, mixed, noteText, said, strong, weak, type Said } from './reasons';
 import { F, H, INK, LINE, MUTE, RED, W, YEL, absTxt, doc, head, label, out, safe, table, type Col, type RGB } from './pdf';
 
-const GREEN: RGB = [223, 242, 230], BLUE: RGB = [36, 70, 168], BLUEW: RGB = [205, 214, 243], GREY: RGB = [228, 233, 240];
+const GREEN: RGB = [226, 243, 220], ACC: RGB = [15, 91, 64], ACCW: RGB = [201, 226, 212], GREY: RGB = [223, 234, 226];
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '–');
 const avg = (l: (number | null)[]) => { const v = l.filter((n): n is number => n != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 const bucket = (n: number) => Math.min(6, Math.max(1, Math.round(n + 1e-9)));
@@ -28,7 +28,7 @@ function columns(d: jsPDF, x: number, y: number, w: number, labels: string[], n:
   const max = Math.max(1, ...n), s = w / n.length;
   n.forEach((v, i) => {
     const h = (v / max) * 17, cx = x + i * s + s / 2;
-    d.setFillColor(...(v ? BLUE : GREY)).rect(cx - s * 0.32, y + 21 - Math.max(h, 0.4), s * 0.64, Math.max(h, 0.4), 'F');
+    d.setFillColor(...(v ? ACC : GREY)).rect(cx - s * 0.32, y + 21 - Math.max(h, 0.4), s * 0.64, Math.max(h, 0.4), 'F');
     d.setFont(F, 'bold').setFontSize(8.5).setTextColor(...INK).text(String(v), cx, y + 19.5 - h, { align: 'center' });
     d.setFont(F, 'normal').setTextColor(...MUTE).text(labels[i]!, cx, y + 25, { align: 'center' });
   });
@@ -108,8 +108,8 @@ function trend(d: jsPDF, c: Course, st: Student, ls: Course['lessons'], ex: Cour
   d.setFont(F, 'normal').setFontSize(8).setTextColor(...MUTE).setDrawColor(...LINE).setLineWidth(0.15);
   for (let n = 1; n <= 6; n++) { d.line(x0, V(n), x0 + w, V(n)); d.text(String(n), x0 - 3, V(n) + 1, { align: 'right' }); }
   d.text(fmtDate(pts[0]!.d), x0, y + h + 5); d.text(fmtDate(pts[pts.length - 1]!.d), x0 + w, y + h + 5, { align: 'right' });
-  for (const q of pts) { if (q.w) d.setFillColor(...INK).rect(X(q.d) - 1.5, V(q.v) - 1.5, 3, 3, 'F'); else d.setFillColor(...BLUE).circle(X(q.d), V(q.v), 1.2, 'F'); }
-  const m = x0 + w / 2 - 22; d.setFillColor(...BLUE).circle(m, y + h + 4, 1.2, 'F'); d.text('Stundennote', m + 3, y + h + 5); d.setFillColor(...INK).rect(m + 23.5, y + h + 2.5, 3, 3, 'F'); d.text('Arbeit', m + 28.5, y + h + 5);
+  for (const q of pts) { if (q.w) d.setFillColor(...INK).rect(X(q.d) - 1.5, V(q.v) - 1.5, 3, 3, 'F'); else d.setFillColor(...ACC).circle(X(q.d), V(q.v), 1.2, 'F'); }
+  const m = x0 + w / 2 - 22; d.setFillColor(...ACC).circle(m, y + h + 4, 1.2, 'F'); d.text('Stundennote', m + 3, y + h + 5); d.setFillColor(...INK).rect(m + 23.5, y + h + 2.5, 3, 3, 'F'); d.text('Arbeit', m + 28.5, y + h + 5);
   return y + h + 15;
 }
 /** Einzelne Personen mit jeder Stunde und jeder Arbeit */
@@ -181,7 +181,7 @@ export function counselPdf(c: Course, s: Settings, p: Period, ids: string[]): Bl
         if (len <= 0) return; d.setFillColor(...col).rect(x, Y, len, 9.5, 'F'); d.setFont(F, 'bold').setFontSize(10).setTextColor(...fg);
         const tx = d.getTextWidth(txt) < len - 4 ? txt : d.getTextWidth(sh) < len - 2 ? sh : ''; if (tx) d.text(tx, x + 2.5, Y + 6.2); x += len;
       };
-      seg(a, `Stunden ${q.wOral} %: ${rough(q.oral)}`, rough(q.oral), BLUE, [255, 255, 255]); seg(bw - a, `Arbeiten ${100 - q.wOral} %: ${rough(q.written)}`, rough(q.written), BLUEW, INK);
+      seg(a, `Stunden ${q.wOral} %: ${rough(q.oral)}`, rough(q.oral), ACC, [255, 255, 255]); seg(bw - a, `Arbeiten ${100 - q.wOral} %: ${rough(q.written)}`, rough(q.written), ACCW, INK);
       d.setFont(F, 'bold').setFontSize(13).setTextColor(...INK).text(q.set ? fmtFinal(q.eff) : rough(q.eff), 15 + w, Y + 6.8, { align: 'right' });
       Y += 13;
     }

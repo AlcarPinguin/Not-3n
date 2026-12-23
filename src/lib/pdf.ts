@@ -9,7 +9,7 @@ import b700 from '../fonts/pdf700';
 
 export const F = 'Atkinson';
 export type RGB = [number, number, number];
-export const INK: RGB = [23, 35, 59], MUTE: RGB = [92, 103, 122], LINE: RGB = [205, 212, 222], YEL: RGB = [255, 240, 190], RED: RGB = [251, 220, 217];
+export const INK: RGB = [20, 41, 31], MUTE: RGB = [81, 99, 89], LINE: RGB = [205, 218, 209], YEL: RGB = [255, 240, 190], RED: RGB = [251, 220, 217];
 const covered = (c: number) => COVERAGE.some(([a, b]) => c >= a && c <= b);
 /** Zeichen, die der PDF-Schrift fehlen, auf den Grundbuchstaben zurückführen (z. B. ễ → e). */
 export const safe = (s: string) => [...s.normalize('NFC')].map(ch => {
