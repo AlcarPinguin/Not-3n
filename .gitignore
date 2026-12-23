@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-demo/
+shots/
+__pycache__/
+*.json.bak
+# Nie Daten aus der App hochladen
+Not-3n*Sicherung*.json
+Not-3n*Abgleich*.json
+Not-3n*_*.csv
+*.pdf

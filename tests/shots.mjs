@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+const p = await b.newPage({ viewport: { width: 820, height: 1180 }, hasTouch: true });
+p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => m.type() === 'error' && console.log('C', m.text()));
+await p.goto('file://' + process.cwd() + '/dist-demo/index.html'); await p.waitForSelector('.row');
+const s = n => p.screenshot({ path: `shots/${n}.jpg`, type: 'jpeg', quality: 70 });
+const nav = t => p.locator('nav').getByRole('button', { name: t, exact: true }).click();
+await p.waitForTimeout(200); await s('1stunde');
+await nav('Quartal'); await s('2quartal'); await p.getByRole('button', { name: 'Einzelne Stunden' }).click(); await s('3matrix');
+await nav('Halbjahr'); await s('4halb'); await p.locator('.final').first().click(); await s('5final'); await p.locator('.pad button').nth(1).click();
+await p.getByLabel(/^Rückmeldebogen/).first().click(); await s('6bogen'); await p.getByLabel('Schließen').click();
+await nav('Arbeiten'); await p.locator('.list button').first().click(); await p.waitForTimeout(500); await s('7arbeit');
+await nav('Kurs'); await s('8kurs'); await p.getByLabel('Einstellungen', { exact: true }).click(); await s('9einst'); await p.getByLabel('Schließen').click();
+await p.setViewportSize({ width: 744, height: 1133 }); await nav('Stunde'); await s('10mini');
+const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); console.log('overflow', o);
+await b.close();

@@ -1,0 +1,31 @@
+{
+  "name": "not-3n",
+  "version": "1.5.0",
+  "private": true,
+  "description": "",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "demo": "vite build --mode demo",
+    "pages": "npm run build && rm -rf docs && cp -r dist docs && touch docs/.nojekyll"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@preact/preset-vite": "^2.10.6",
+    "fake-indexeddb": "^6.2.9",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}

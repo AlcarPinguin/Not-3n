@@ -1,0 +1,2 @@
+{ "name": "Not-3n", "short_name": "Not-3n", "description": "Notenverwaltung, nur lokal auf dem Gerät", "lang": "de", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e4e9f0", "theme_color": "#e4e9f0",
+  "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" } ] }
