@@ -4,6 +4,7 @@ import { weak } from '../lib/crypto';
 import { applyUpdate, checkUpdate } from '../lib/update';
 import { Field, Icon, Logo, Sheet, Switch, Text, ask, toast, useStore } from './base';
 import { deliver } from './files';
+import { History } from './news';
 import { MIN, Restore } from './gate';
 
 export function useBackup() {
@@ -18,7 +19,7 @@ export function useBackup() {
   };
 }
 export function Settings({ close, setYear, update, plan, sync }: { sync: () => void; plan: () => void; close: () => void; setYear: (y: string) => void; update: boolean }) {
-  const s = useStore(), g = s.state.settings, y = yearCfg(g, g.year), backup = useBackup(), [code, setCode] = useState(false), [res, setRes] = useState(false), [chk, setChk] = useState(''), busy = useRef(false);
+  const s = useStore(), g = s.state.settings, y = yearCfg(g, g.year), backup = useBackup(), [code, setCode] = useState(false), [hist, setHist] = useState(false), [res, setRes] = useState(false), [chk, setChk] = useState(''), busy = useRef(false);
   const years = [...new Set([...Object.keys(g.years), ...s.state.courses.map(c => c.year), g.year, nextYear(g.year)])].sort();
   const setQ = (i: number, v: string) => {
     if (!isDate(v)) return;
@@ -50,9 +51,10 @@ export function Settings({ close, setYear, update, plan, sync }: { sync: () => v
     <section><h3>Sicherung</h3><p>{g.lastBackup ? `Letzte Sicherung am ${fmtDate(g.lastBackup)}.` : 'Es gibt noch keine Sicherung.'} Die Datei ist mit deinem Code verschlüsselt. Geht das Gerät verloren, kommst du nur mit Datei und Code wieder an die Noten.</p>
       <div class="btns"><button class="btn main" onClick={backup}>Sicherung erstellen</button><button class="btn" onClick={() => setRes(true)}>Sicherung einspielen</button></div></section>
     <section><h3>Sperre</h3><Field label="Automatisch sperren nach"><select value={String(g.lockMin)} onChange={e => { const v = Number(e.currentTarget.value); s.edit(x => { x.settings.lockMin = v; }); }}>{[1, 2, 5, 10, 20, 45].map(n => <option key={n} value={String(n)}>{n} {n === 1 ? 'Minute' : 'Minuten'}</option>)}</select></Field><div class="btns"><button class="btn" onClick={() => setCode(true)}>Code ändern</button></div></section>
-    <section><h3><Logo /> Version {__VERSION__}</h3><p>{update ? 'Eine neue Version ist bereit.' : chk || 'Neue Versionen lädt die App im Hintergrund und fragt vor dem Wechsel. Deine Daten bleiben dabei erhalten.'}</p><div class="btns">{update ? <button class="btn main" onClick={async () => { dispatchEvent(new Event('app-commit')); await s.flush(); if (!s.error) applyUpdate(); }}>Jetzt aktualisieren</button> : <button class="btn" onClick={check}>Nach Updates suchen</button>}</div></section>
+    <section><h3><Logo /> Version {__VERSION__}</h3><p>{update ? 'Eine neue Version ist bereit.' : chk || 'Neue Versionen lädt die App im Hintergrund und fragt vor dem Wechsel. Deine Daten bleiben dabei erhalten.'}</p><div class="btns">{update ? <button class="btn main" onClick={async () => { dispatchEvent(new Event('app-commit')); await s.flush(); if (!s.error) applyUpdate(); }}>Jetzt aktualisieren</button> : <button class="btn" onClick={check}>Nach Updates suchen</button>}<button class="btn" onClick={() => setHist(true)}>Änderungsverlauf</button></div></section>
     <section><h3>Datenschutz</h3><p>Alle Daten liegen verschlüsselt (AES-256) nur auf deinen eigenen Geräten. Die App überträgt keine Schülerdaten und enthält keine Statistik- oder Werbedienste. Dateien, die du ausgibst, sind nicht verschlüsselt, Sicherungen schon.</p>
       <div class="btns"><button class="btn danger-text" disabled={!old.length} onClick={wipeYear}>Schuljahr {g.year} löschen</button><button class="btn danger-text" onClick={wipe}>Alles löschen</button></div></section>
+    {hist && <History close={() => setHist(false)} />}
     {code && <CodeSheet close={() => setCode(false)} />}
     {res && <Sheet title="Sicherung einspielen" close={() => setRes(false)}><p>Die Sicherung ersetzt alles, was jetzt in der App steht. Bei einer Sicherung gilt danach der Code, mit dem sie erstellt wurde.</p><Restore done={() => { setRes(false); close(); toast('Sicherung eingespielt'); }} /></Sheet>}
   </Sheet>;

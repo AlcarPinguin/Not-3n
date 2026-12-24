@@ -14,6 +14,7 @@ import { HalfView, QuarterView, ReportSheet } from './ui/overview';
 import { ExamsView } from './ui/exams';
 import { CourseView, NewCourse } from './ui/course';
 import { SyncSheet, autoSync, refreshPlan } from './ui/sync';
+import { News } from './ui/news';
 import { PlanSheet } from './ui/plan';
 import { Settings, useBackup } from './ui/settings';
 
@@ -80,6 +81,7 @@ function Main() {
           {view === 'kurs' && <CourseView c={c} gone={() => { setCid(''); setView('stunde'); }} />}
         </div></>}
     </main>
+    <News />
     {sync && <SyncSheet close={() => setSync(false)} />}
     {plan && <PlanSheet close={() => setPlan(false)} />}
     {out && c && <ReportSheet c={c} start={out.p} sid={out.sid} close={() => setOut(null)} />}

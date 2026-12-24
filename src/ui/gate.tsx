@@ -52,5 +52,5 @@ export function Locked() {
     }
     setBusy(false); setA(''); i.current?.focus();
   };
-  return <Card><h1 class="logo-xl"><Logo /></h1><form onSubmit={go}><Field label="Code"><input ref={i} type="password" autocomplete="current-password" value={a} onInput={e => setA(e.currentTarget.value)} /></Field>{err && <p class="err" role="alert">{err}</p>}<button class="btn main" disabled={busy || !a}>{busy ? 'Wird geöffnet …' : 'Öffnen'}</button></form></Card>;
+  return <Card><h1 class="logo-xl"><Logo /></h1><form onSubmit={go}><Field label="Code"><input ref={i} type="password" autocomplete="current-password" value={a} onInput={e => setA(e.currentTarget.value)} /></Field>{err && <p class="err" role="alert">{err}</p>}<button class="btn main" disabled={busy || !a}>{busy ? 'Wird geöffnet …' : 'Öffnen'}</button></form><small>Version {__VERSION__}</small></Card>;
 }

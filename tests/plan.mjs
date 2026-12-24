@@ -19,7 +19,7 @@ const open = async () => { await p.getByLabel('Einstellungen', { exact: true }).
 await open(); const sh = p.locator('.sheet'), cell = n => sh.getByRole('button', { name: n });
 await sh.getByRole('button', { name: 'Q1 Biologie' }).click(); await cell('Do, 3. Stunde').click(); await cell('Di, 8. Stunde').click(); await cell('Di, 9. Stunde').click();
 await sh.getByRole('button', { name: '9a Chemie' }).click(); await cell('Do, 4. Stunde').click(); await cell('Mo, 1. Stunde').click(); await cell('Mo, 1. Stunde').click(); assert.match(await cell('Mo, 1. Stunde').getAttribute('aria-label'), /frei$/);
-await btn(/^Ferien NRW/).click(); await p.getByLabel('Plan gilt ab').fill('2026-12-14'); await btn('Fertig').click(); ok('Plan eintragen');
+assert.ok(await p.getByText('Osterferien').isVisible()); await p.getByLabel('Plan gilt ab').fill('2026-12-14'); await btn('Fertig').click(); ok('Plan eintragen');
 // Q1: Di 15.12., 22.12., 12.1. (Doppelstunde) und Do 17.12., 7.1., 14.1.
 await p.getByRole('button', { name: /Q1/ }).first().click(); await nav('Stunde'); assert.equal(await days(), 6); assert.match(await p.locator('main').innerText(), /3\. Stunde, 10:00 bis 10:45/); ok('rückwirkend ohne Ferien, Doppelstunde als eine Spalte');
 await nav('Quartal'); assert.match(await p.locator('main').innerText(), /davon \d+ noch leer/); assert.doesNotMatch(await p.locator('tr', { hasText: 'Adler' }).first().innerText(), /1,00/);

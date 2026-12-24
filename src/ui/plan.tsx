@@ -3,6 +3,7 @@ import { fmtDate, isDate, today } from '../lib/model';
 import { DAYS, NRW, isoWeek, raster, type Plan } from '../lib/plan';
 import { DateIn, Field, Icon, Seg, Sheet, Switch, toast, useStore } from './base';
 
+const span = (x: { from: string; to: string }) => fmtDate(x.from) + (x.to !== x.from ? ` bis ${fmtDate(x.to)}` : '');
 /** Stundenplan: Kurs wählen, dann Felder antippen. Spalten entstehen beim Schließen und danach täglich. */
 export function PlanSheet({ close }: { close: () => void }) {
   const s = useStore(), g = s.state.settings, year = g.year, cs = s.state.courses.filter(c => c.year === year), r = raster(g);
@@ -20,8 +21,8 @@ export function PlanSheet({ close }: { close: () => void }) {
       if (!here && brush !== 'x') pl.slots.push(wk == null ? { c: brush, d, p } : { c: brush, d, p, w: wk });
     });
   };
-  const free = [...(g.free ?? [])].sort((a, b) => (a.from < b.from ? -1 : 1)), missing = NRW.filter(n => !free.some(x => x.from === n.from && x.to === n.to));
-  const setFree = (l: typeof free) => { s.edit(x => { x.settings.replan = true; x.settings.free = l; }); };
+  const own = !!g.ownFree, same = (x: { from: string; to: string }) => NRW.some(n => n.from === x.from && n.to === x.to), free = (g.free ?? []).filter(x => own || !same(x)).sort((a, b) => (a.from < b.from ? -1 : 1)), missing = NRW.filter(n => !free.some(x => x.from === n.from && x.to === n.to));
+  const setFree = (l: typeof free) => { s.edit(x => { x.settings.replan = true; x.settings.free = own ? l : [...(x.settings.free ?? []).filter(same), ...l]; }); };
   const add = () => { const to = f.to || f.from; if (!isDate(f.from) || !isDate(to) || to < f.from) return toast('Bitte prüfe die Daten.'); setFree([...free, { from: f.from, to, name: f.name.trim() || 'Unterrichtsfrei' }]); setF({ from: '', to: '', name: '' }); };
   const setTime = (i: number, k: 0 | 1, v: string) => { if (!/^\d\d:\d\d$/.test(v)) return; s.edit(x => { const l = raster(x.settings).map(t => [...t] as [string, string]); l[i]![k] = v; x.settings.raster = l; }); };
   return <Sheet wide title={`Stundenplan ${year}`} close={close} foot={<button class="btn main" onClick={close}>Fertig</button>}>
@@ -34,9 +35,11 @@ export function PlanSheet({ close }: { close: () => void }) {
         <small>Diese Woche ist KW {isoWeek(today())}, also {isoWeek(today()) % 2 ? 'ungerade' : 'gerade'}.</small></section>
       <section><Field label="Plan gilt ab" hint="Ab diesem Datum legt die App Spalten an, auch rückwirkend. Wechselt dein Plan, stelle hier zuerst den ersten Tag des neuen Plans ein. Frühere Stunden bleiben dann unverändert."><DateIn value={plan.from} on={v => edit(p => { p.from = v; })} /></Field>
         <Switch label="Doppelstunde als eine Spalte" hint="Sonst bekommt jede Einzelstunde eine eigene Spalte." on={!g.split} set={b => { s.edit(x => { x.settings.replan = true; x.settings.split = !b; }); }} /></section></>}
-    <section><h3>Ferien und freie Tage</h3><p>An diesen Tagen entstehen keine Spalten. Bundesweite Feiertage kennt die App schon, die Ferien für NRW bis Sommer 2028.</p>
-      {!!missing.length && <div class="btns"><button class="btn" onClick={() => setFree([...free, ...missing])}>Ferien NRW eintragen</button></div>}
-      {!!free.length && <ul class="free">{free.map((x, i) => <li key={x.from + x.to + i}><span><b>{x.name}</b><small>{fmtDate(x.from)}{x.to !== x.from && ` bis ${fmtDate(x.to)}`}</small></span><button class="icon" aria-label={`${x.name} entfernen`} onClick={() => setFree(free.filter(y => y !== x))}><Icon n="x" s={18} /></button></li>)}</ul>}
+    <section><h3>Ferien und freie Tage</h3><p>An diesen Tagen entstehen keine Spalten. Bundesweite Feiertage kennt die App schon.</p>
+      <Switch label="Ferien NRW automatisch" hint="Bis Sommer 2028 hinterlegt. Ausschalten, wenn du andere Ferien hast." on={!own} set={b => s.edit(x => { x.settings.replan = true; x.settings.ownFree = !b; })} />
+      {!own && <ul class="free">{NRW.filter(x => x.to >= today()).slice(0, 3).map(x => <li key={x.from + x.to}><span><b>{x.name}</b><small>{span(x)}</small></span></li>)}</ul>}
+      {own && !!missing.length && <div class="btns"><button class="btn" onClick={() => setFree([...free, ...missing])}>Ferien NRW eintragen</button></div>}
+      {!!free.length && <ul class="free">{free.map((x, i) => <li key={x.from + x.to + i}><span><b>{x.name}</b><small>{span(x)}</small></span><button class="icon" aria-label={`${x.name} entfernen`} onClick={() => setFree(free.filter(y => y !== x))}><Icon n="x" s={18} /></button></li>)}</ul>}
       <div class="two"><Field label="Von"><input type="date" value={f.from} onChange={e => setF({ ...f, from: e.currentTarget.value })} /></Field><Field label="Bis (leer für einen Tag)"><input type="date" value={f.to} onChange={e => setF({ ...f, to: e.currentTarget.value })} /></Field></div>
       <Field label="Bezeichnung"><input value={f.name} maxLength={40} placeholder="Beweglicher Ferientag" onInput={e => setF({ ...f, name: e.currentTarget.value })} /></Field><div class="btns"><button class="btn" disabled={!f.from} onClick={add}><Icon n="plus" s={20} />Freie Zeit eintragen</button></div></section>
     <section><details><summary>Unterrichtszeiten ändern</summary><div class="times">{r.map(([a, b], i) => <div key={i}><b>{i + 1}.</b><input type="time" aria-label={`${i + 1}. Stunde Beginn`} value={a} onChange={e => setTime(i, 0, e.currentTarget.value)} /><input type="time" aria-label={`${i + 1}. Stunde Ende`} value={b} onChange={e => setTime(i, 1, e.currentTarget.value)} /></div>)}</div></details></section>

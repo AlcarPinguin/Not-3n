@@ -66,6 +66,8 @@ export interface Settings {
   /** Beginn und Ende der Unterrichtsstunden, wenn vom Standard abweichend */
   raster?: [string, string][];
   free?: Free[];
+  /** Eingebaute Ferien für NRW nicht verwenden, nur die eigene Liste */
+  ownFree?: boolean;
   /** Doppelstunden als zwei getrennte Spalten */
   replan?: boolean; split?: boolean;
   /** Kommentar-Popup nach einer Note aus */
@@ -74,6 +76,8 @@ export interface Settings {
   t?: Record<string, number>; gone?: Record<string, number>; lastSync?: string;
   /** Passwort der Abgleichdatei, nur auf diesem Gerät und nie in einer Datei */
   syncPw?: string;
+  /** Version, deren Änderungen zuletzt gezeigt wurden, je Gerät */
+  seenV?: string;
 }
 export interface State { v: number; settings: Settings; courses: Course[] }
 

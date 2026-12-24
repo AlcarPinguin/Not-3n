@@ -37,7 +37,7 @@ export const NRW: Free[] = [
   ['2027-05-18', '2027-05-18', 'Pfingstferien'], ['2027-05-27', '2027-05-27', 'Fronleichnam'], ['2027-07-19', '2027-08-31', 'Sommerferien'], ['2027-10-23', '2027-11-06', 'Herbstferien'],
   ['2027-11-01', '2027-11-01', 'Allerheiligen'], ['2027-12-24', '2028-01-08', 'Weihnachtsferien'], ['2028-04-10', '2028-04-22', 'Osterferien'], ['2028-06-15', '2028-06-15', 'Fronleichnam'], ['2028-07-10', '2028-08-22', 'Sommerferien'],
 ].map(([from, to, name]) => ({ from: from!, to: to!, name: name! }));
-export const freeOn = (s: Settings, d: string): string | null => s.free?.find(f => f.from <= d && d <= f.to)?.name ?? holiday(d);
+export const freeOn = (s: Settings, d: string): string | null => (s.ownFree ? null : NRW.find(f => f.from <= d && d <= f.to)?.name) ?? s.free?.find(f => f.from <= d && d <= f.to)?.name ?? holiday(d);
 
 /** Stunden eines Kurses an einem Tag. Direkt aufeinanderfolgende Stunden bilden eine Doppelstunde. */
 export function blocks(plan: Plan, course: string, d: string, split = false): { p: number; n: number }[] {
@@ -88,8 +88,9 @@ export function resetPlan(st: State, year: string, from: string): Course[] {
 /** Bringt alle Spalten auf den Stand von heute. Eine Änderung am Plan ist mit `replan` vorgemerkt und übersteht so auch eine Sperre. */
 export function updatePlan(st: State, today: string): { courses: Course[]; moved: boolean } {
   const s = st.settings, redo = !!s.replan, plan = s.plans?.[s.year];
-  const a = redo ? [...(plan ? resetPlan(st, s.year, plan.from) : []), ...dropFree(st)] : [];
+  const a = redo ? (plan ? resetPlan(st, s.year, plan.from) : []) : [];
   delete s.replan;
+  a.push(...dropFree(st));
   const r = syncPlan(st, today);
   return { courses: [...new Set([...a, ...r.courses])], moved: redo || r.moved };
 }

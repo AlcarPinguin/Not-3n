@@ -39,6 +39,7 @@ export class Store {
     await this.replaceAll(key, vault, state);
   }
   private async replaceAll(key: CryptoKey, vault: Vault, state: State) {
+    state.settings.seenV = __VERSION__; // neues Gerät oder neuer Stand: kein Hinweis auf alte Änderungen
     const now = Date.now(); for (const c of state.courses) stamp(c, undefined, now); stampSettings(state.settings, undefined, now); this.remember(state);
     const put: Record<string, unknown> = { vault, meta: await sealJson(key, this.meta(state), 'meta') };
     for (const c of state.courses) put[ck(c.id)] = await sealJson(key, c, ck(c.id));
@@ -106,7 +107,7 @@ export class Store {
     this.vault = v;
   }
   /** Was in eine Datei geht: ohne Passwort der Abgleichdatei und ohne Angaben, die nur dieses Gerät betreffen */
-  private out(): State { const { syncPw: _, lastSync: __, ...settings } = this.state.settings; return { ...this.state, settings }; }
+  private out(): State { const { syncPw: _, lastSync: __, seenV: ___, ...settings } = this.state.settings; return { ...this.state, settings }; }
   async backup(now: string) { return makeBackup(this.key!, this.vault!, this.out(), now); }
   /** Abgleichdatei mit eigenem Passwort, jedes Mal mit neuem Schlüssel */
   async syncFile(pw: string, now: string) { const { key, vault } = await createVault(pw, this.iter); return makeBackup(key, vault, this.out(), now, true); }

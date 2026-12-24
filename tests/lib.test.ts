@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { addLesson, addStudents, defaultYearCfg, newCourse, newState, pseudonymize, quarterOf, removeStudent, yearOf, type Course } from '../src/lib/model';
 import { composition, fmtFinal, halfResult, periodHalves, periodQuarters, periodResult, quarterResult, stats, suggest, symCounts, yearResult } from '../src/lib/grades';
 import { applyMapping, decode, detailCsv, guessMapping, listCsvFor, lessonsCsv, parseCsv, quarterCsv, toCsv } from '../src/lib/csv';
-import { NRW, currentCourse, dropFree, holiday, isoWeek, resetPlan, startLesson, syncPlan } from '../src/lib/plan';
+import { updatePlan, currentCourse, dropFree, holiday, isoWeek, resetPlan, startLesson, syncPlan } from '../src/lib/plan';
 import { idb, memory } from '../src/lib/db';
 import { Store } from '../src/lib/store';
 
@@ -83,14 +83,19 @@ describe('Stundenplan', () => {
     expect(['2027-03-26', '2027-03-29', '2027-05-06', '2027-05-17', '2026-10-03', '2026-10-05'].map(holiday)).toEqual(['Karfreitag', 'Ostermontag', 'Christi Himmelfahrt', 'Pfingstmontag', 'Tag der Deutschen Einheit', null]);
   });
   it('legt für das ganze Quartal je Termin eine Spalte an, Doppelstunden zusammen, ohne freie Tage', () => {
-    const { st, c } = mkPlan([[2, 3], [4, 5], [4, 6], [4, 8]], '2026-11-15', { free: NRW });
+    const { st, c } = mkPlan([[2, 3], [4, 5], [4, 6], [4, 8]], '2026-11-15');
     syncPlan(st, '2027-01-31'); const all = L(c);
     expect(all.slice(0, 4)).toEqual(['11-17/3x1', '11-19/5x2', '11-19/8x1', '11-24/3x1']); expect(all).not.toContain('12-24/5x2'); expect(all).toContain('01-07/5x2'); expect(all.length).toBe(9 + 2 * 9);
     expect(syncPlan(st, '2027-01-31')).toEqual({ courses: [], moved: false });
     st.settings.split = true; resetPlan(st, '2026/27', '2027-01-28'); syncPlan(st, '2027-01-31'); expect(L(c).slice(-3)).toEqual(['01-28/5x1', '01-28/6x1', '01-28/8x1']);
   });
   it('beachtet gerade und ungerade Wochen und das Schuljahresende', () => {
-    const { st, c } = mkPlan([[1, 1, 0], [1, 2, 1]], '2027-07-01'); syncPlan(st, '2027-09-30'); expect(L(c)).toEqual(['07-05/2x1', '07-12/1x1', '07-19/2x1', '07-26/1x1']);
+    const { st, c } = mkPlan([[1, 1, 0], [1, 2, 1]], '2027-07-01', { ownFree: true }); syncPlan(st, '2027-09-30'); expect(L(c)).toEqual(['07-05/2x1', '07-12/1x1', '07-19/2x1', '07-26/1x1']);
+  });
+  it('entfernt Spalten, die eine ältere Version in den Ferien angelegt hat, und lässt Erfasstes stehen', () => {
+    const { st, c, plan } = mkPlan([[3, 1], [4, 1], [5, 1]], '2026-12-16', { ownFree: true }); syncPlan(st, '2026-12-24'); expect(L(c)).toEqual(['12-16/1x1', '12-17/1x1', '12-18/1x1', '12-23/1x1', '12-24/1x1']);
+    c.lessons[3]!.topic = 'Nachholtermin'; delete st.settings.ownFree; expect(updatePlan(st, '2026-12-24').courses).toEqual([c]); expect(L(c)).toEqual(['12-16/1x1', '12-17/1x1', '12-18/1x1', '12-23/1x1']);
+    updatePlan(st, '2027-01-08'); expect(L(c).slice(4)).toEqual(['01-07/1x1', '01-08/1x1']); expect(plan.done).toBe('2027-01-08'); expect(updatePlan(st, '2027-01-08')).toEqual({ courses: [], moved: false });
   });
   it('leere Stunden zählen nicht, die erste Eingabe setzt alle auf anwesend', () => {
     const { st, c, id } = mkPlan([[2, 3]], '2026-12-01'); syncPlan(st, '2026-12-15'); expect(stats(c, Y, id, [2]).recorded).toBe(0);

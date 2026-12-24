@@ -76,7 +76,7 @@ async function run(name) {
     }
     ok('Kurse, CSV-Import');
     const plan = async () => { await click('Einstellungen'); await layout('Einstellungen'); await click('Stundenplan bearbeiten'); await has('Wähle einen Kurs'); };
-    await plan(); await layout('Stundenplan'); await click('9a Chemie'); await click('/^Do, 3. Stunde'); await click('/^Di, 8. Stunde'); await click('/^Di, 9. Stunde'); await click('Q1 Biologie'); await click('ungerade KW'); await click('/^Mo, 1. Stunde'); await click('Ferien NRW eintragen');
+    await plan(); await layout('Stundenplan'); await click('9a Chemie'); await click('/^Do, 3. Stunde'); await click('/^Di, 8. Stunde'); await click('/^Di, 9. Stunde'); await click('Q1 Biologie'); await click('ungerade KW'); await click('/^Mo, 1. Stunde'); 
     await setDate('Plan gilt ab', '2026-12-14'); await click('Unterrichtszeiten ändern', 'summary'); await layout('Stundenplan offen'); await shot('1zeiten'); await js('document.querySelector("dialog .sheet-body").scrollTop=0'); await sleep(80); await shot('1plan'); await click('Fertig');
     await click('/^9a/', '.tabs button'); await nav('Stunde'); await has('3. Stunde, 10:00 bis 10:45'); assert.equal(await js('return document.querySelectorAll(".days button").length'), 6); await layout('Stunde leer'); await shot('2leer'); ok('Stundenplan, 6 Spalten');
     await drag('/^Müller/', -180); assert.equal(await js('return document.querySelectorAll(".acts:not([inert])").length'), 1, 'Wischen öffnet'); await shot('3wisch'); await click('verspätet', '.acts button'); await sleep(250); assert.equal(await js('return document.querySelectorAll(".row.st-l").length'), 1);

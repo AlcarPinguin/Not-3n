@@ -78,7 +78,7 @@ export function mergeCourse(a: Course, b: Course): { c: Course; n: number } {
   return { c, n };
 }
 
-const SHARED = ['teacher', 'school', 'raster', 'split', 'free'] as const;
+const SHARED = ['teacher', 'school', 'raster', 'split', 'free', 'ownFree'] as const;
 export function flatSettings(s: Settings): Flat {
   const m: Flat = new Map(); for (const k of SHARED) if (s[k] !== undefined) m.set(k, s[k]);
   for (const y in s.years) m.set(`years|${y}`, s.years[y]);

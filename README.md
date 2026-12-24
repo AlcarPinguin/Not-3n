@@ -12,17 +12,19 @@ Mit GitHub Pages: `npm run pages` legt den Build in `docs/`. Einstellung: Settin
 Adresse in Safari öffnen, Teilen, „Zum Home-Bildschirm“, dann vom Home-Bildschirm starten und einen Code festlegen.
 
 ## Update
-`version` in `package.json` erhöhen, `npm run build`, neu hochladen (bei GitHub Pages `npm run pages` und `docs/` übertragen). Das iPad lädt die neue Version im Hintergrund und fragt vor dem Wechsel.
+`version` in `package.json` erhöhen, oben in `CHANGELOG.md` einen Eintrag mit derselben Version ergänzen (sonst bricht der Build ab; die App zeigt ihn nach dem Update), `npm run build`, neu hochladen (bei GitHub Pages `npm run pages` und `docs/` übertragen). Das iPad lädt die neue Version im Hintergrund und fragt vor dem Wechsel.
 Ändert sich das Datenformat, `SCHEMA` in `src/lib/model.ts` erhöhen und die Umwandlung in `migrate` ergänzen.
 
 ## Entwickeln
 `npm install`, `npm run dev`, `npm test`. `npm run demo` baut eine Vorschau mit erfundenen Namen, die nichts speichert.
 `node tests/webkit.mjs` simuliert iPad und iPhone mit WebKit (Linux, Pakete stehen in der Datei). `node tests/e2e.mjs`, `node tests/sync.mjs` und `node tests/plan.mjs` prüfen den fertigen Build in Chromium. `scripts/` erzeugt Schriften und Symbole.
 
+`node scripts/beispiel.mjs datei.json` erzeugt eine große Beispielsicherung mit erfundenen Namen (Code „Kreide und Tafel“), `node tests/beispiel.mjs datei.json` prüft sie.
+
 ## Stundenplan
 Einstellungen, „Stundenplan bearbeiten“. Zu jeder Stunde im Plan entsteht an ihrem Tag eine Spalte, auch rückwirkend ab „Plan gilt ab“. Nie für die Zukunft.
 - Eine leere geplante Stunde zählt in keiner Statistik, bis etwas eingetragen oder „Alle anwesend“ getippt wird. „Entfällt“ nimmt sie ganz heraus.
-- Bundesweite Feiertage werden berechnet. Ferien (NRW bis Sommer 2028) und bewegliche Ferientage trägt man selbst ein.
+- Bundesweite Feiertage werden berechnet, Ferien für NRW gelten automatisch (bis Sommer 2028, abschaltbar, Liste `NRW` in `src/lib/plan.ts`). Bewegliche Ferientage trägt man selbst ein.
 - Voreingestellte Zeiten: `RASTER` in `src/lib/plan.ts`.
 
 ## Mehrere Geräte
